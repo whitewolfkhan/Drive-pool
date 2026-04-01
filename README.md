@@ -1,36 +1,186 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Drive Pool
+
+**Unified Cloud Storage** — Connect multiple Google Drive accounts and manage all your files from a single dashboard.
+
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)
+![Prisma](https://img.shields.io/badge/Prisma-6-2d3748?logo=prisma)
+
+---
+
+## Features
+
+- **Multi-account support** — Connect and switch between multiple Google Drive accounts
+- **Pooled storage view** — See combined storage usage across all accounts in one place
+- **File browser** — Browse, search, sort, and navigate folders across accounts
+- **File operations** — Rename, move, trash/restore, and delete files
+- **Bulk actions** — Select and operate on multiple files at once
+- **Upload** — Upload files directly to any connected Drive account
+- **Analytics dashboard** — Visualize storage breakdown by file type and account
+- **Duplicate detection** — Find and remove duplicate files across accounts
+- **File versions** — View and restore revision history for any file
+- **Sync** — Pull the latest Drive metadata into the local database on demand
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Framework | [Next.js 16](https://nextjs.org) (App Router) |
+| Language | TypeScript |
+| Styling | [Tailwind CSS v4](https://tailwindcss.com) |
+| UI Components | [Radix UI](https://www.radix-ui.com) + shadcn/ui |
+| Icons | [Lucide React](https://lucide.dev) |
+| State Management | [Zustand](https://zustand-demo.pmnd.rs) |
+| Database | [Prisma](https://www.prisma.io) + SQLite |
+| Google API | [googleapis](https://github.com/googleapis/google-api-nodejs-client) |
+| Notifications | [Sonner](https://sonner.emilkowal.ski) |
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- **Node.js** 18 or later
+- A **Google Cloud project** with the Drive API enabled and OAuth 2.0 credentials configured
+
+### 1. Clone and install dependencies
+
+```bash
+git clone https://github.com/your-username/drive-pooll.git
+cd drive-pooll
+npm install
+```
+
+### 2. Set up environment variables
+
+Create a `.env` file in the project root:
+
+```env
+# Prisma — SQLite database file path
+DATABASE_URL="file:./dev.db"
+
+# Google OAuth credentials
+GOOGLE_CLIENT_ID="your-google-client-id"
+GOOGLE_CLIENT_SECRET="your-google-client-secret"
+
+# OAuth redirect URI (must match your Google Cloud Console setting)
+OAUTH_REDIRECT_URI="http://localhost:3000/api/auth/callback"
+
+# AES-256-GCM encryption key for storing tokens (64 hex characters)
+ENCRYPTION_KEY="your-64-char-hex-encryption-key"
+```
+
+> **Generating an encryption key:**
+> ```bash
+> node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+> ```
+
+### 3. Configure Google OAuth
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com) → **APIs & Services** → **Credentials**
+2. Create an **OAuth 2.0 Client ID** (type: Web application)
+3. Add `http://localhost:3000/api/auth/callback` to **Authorized redirect URIs**
+4. Enable the **Google Drive API** for your project
+
+### 4. Set up the database
+
+```bash
+npx prisma db push
+```
+
+This creates the SQLite database and applies the schema.
+
+### 5. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Structure
 
-## Learn More
+```
+src/
+├── app/
+│   ├── api/
+│   │   ├── accounts/         # List, delete, sync accounts
+│   │   ├── analytics/        # Storage analytics data
+│   │   ├── auth/             # Google OAuth flow (url + callback)
+│   │   ├── files/            # Browse, move, bulk, duplicates, versions
+│   │   ├── storage/          # Aggregated storage summary
+│   │   └── upload/           # File upload to Drive
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx              # Main app page
+├── components/
+│   ├── accounts/             # AccountsList, ConnectButton
+│   ├── dashboard/            # AnalyticsDashboard
+│   ├── files/                # FileList, FileItem, upload/move/version dialogs
+│   ├── layout/               # AppSidebar, Header, StorageBar
+│   └── ui/                   # Shared primitives (button, dialog, tabs, etc.)
+├── hooks/                    # use-mobile, etc.
+├── lib/
+│   ├── db.ts                 # Prisma client singleton
+│   ├── utils.ts
+│   └── google/               # OAuth, Drive API helpers, token encryption
+├── stores/                   # Zustand stores (accounts, files)
+└── types/                    # Shared TypeScript types
+prisma/
+└── schema.prisma             # Database schema (Account, File, UploadSession, Setting)
+```
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Available Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Build for production |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint |
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Database Schema
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The app uses **SQLite** via Prisma with the following models:
+
+- **Account** — Connected Google Drive accounts with encrypted OAuth tokens
+- **File** — Synced file/folder metadata from Google Drive
+- **UploadSession** — Tracks in-progress uploads
+- **Setting** — App-level key/value configuration
+
+---
+
+## API Routes
+
+| Route | Method(s) | Description |
+|-------|-----------|-------------|
+| `/api/auth/url` | GET | Get Google OAuth authorization URL |
+| `/api/auth/callback` | GET | OAuth callback — stores account and tokens |
+| `/api/accounts` | GET | List all connected accounts |
+| `/api/accounts/[id]` | GET, DELETE | Get or remove an account |
+| `/api/accounts/[id]/sync` | POST | Sync Drive metadata for an account |
+| `/api/files` | GET | List/search files with filters |
+| `/api/files/[id]` | GET, PATCH, DELETE | File detail, rename, trash/delete |
+| `/api/files/[id]/versions` | GET | File revision history |
+| `/api/files/move` | POST | Move files between folders or accounts |
+| `/api/files/bulk` | POST | Bulk file operations |
+| `/api/files/duplicates` | GET | Find duplicate files |
+| `/api/upload` | POST | Upload a file to Google Drive |
+| `/api/storage` | GET | Aggregated storage summary |
+| `/api/analytics` | GET | Analytics data by account/file type |
+
+---
+
+## License
+
+MIT

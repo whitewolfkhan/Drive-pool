@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id            String   @id @default(cuid())
+  googleId      String   @unique
+  email         String
+  name          String?
+  picture       String?
+  accessToken   String   // Encrypted
+  refreshToken  String   // Encrypted
+  tokenExpiry   DateTime
+  storageLimit  BigInt   @default(0)
+  storageUsage  BigInt   @default(0)
+  driveUsage    BigInt   @default(0)
+  status        String   @default("active") // active, error, disconnected
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  files         File[]
+  uploads       UploadSession[]
+
+  @@index([email])
+  @@index([status])
+}
+
+model File {
+  id              String   @id @default(cuid())
+  googleFileId    String   @unique
+  name            String
+  mimeType        String
+  size            BigInt?
+  webViewLink     String?
+  thumbnailLink   String?
+  iconLink        String?
+  parentId        String?  // Google Drive folder ID
+  accountId       String
+  account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  trashed         Boolean  @default(false)
+  isFolder        Boolean  @default(false)
+  modifiedTime    DateTime?
+  createdTime     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([accountId])
+  @@index([name])
+  @@index([mimeType])
+  @@index([parentId])
+  @@index([trashed])
+}
+
+model UploadSession {
+  id              String   @id @default(cuid())
+  accountId       String
+  account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  fileName        String
+  fileSize        BigInt
+  mimeType        String
+  uploadUrl       String?  // Resumable upload URL
+  bytesUploaded   BigInt   @default(0)
+  status          String   @default("pending") // pending, uploading, completed, failed
+  error           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([accountId])
+  @@index([status])
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
